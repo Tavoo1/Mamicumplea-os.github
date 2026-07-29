@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Invitación - Rosa Maria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            min-height: 100vh;
+            background: #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ===== CANVAS DE FONDO ===== */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===== CANVAS DE EFECTOS (fuegos y corazones) ===== */
+        #fx-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ===== SPLASH ===== */
+        #splash {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #1a0a1a, #0a0a0a);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            opacity: 1;
+            visibility: visible;
+            text-align: center;
+            padding: 20px;
+        }
+        #splash.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #splash h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.8rem;
+            color: #f7d4c4;
+            text-shadow: 0 0 40px rgba(255, 150, 200, 0.7), 0 0 80px rgba(255, 100, 180, 0.4);
+            margin-bottom: 0.3rem;
+            animation: pulseGlow 2.5s infinite alternate;
+        }
+        #splash p {
+            font-size: 1.2rem;
+            color: #ecc6d0;
+            font-weight: 300;
+            letter-spacing: 5px;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        .btn-open {
+            background: linear-gradient(145deg, #b47a9a, #9f6a8a);
+            color: #fff6f2;
+            border: none;
+            padding: 1rem 3.5rem;
+            font-size: 1.4rem;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(200, 100, 150, 0.6);
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+            font-family: 'Quicksand', sans-serif;
+        }
+        .btn-open:hover {
+            transform: scale(1.05);
+            background: linear-gradient(145deg, #c48aaa, #af7a9a);
+            box-shadow: 0 12px 40px rgba(200, 100, 150, 0.8);
+        }
+        @keyframes pulseGlow {
+            0% { text-shadow: 0 0 20px rgba(255,150,200,0.3); }
+            100% { text-shadow: 0 0 60px rgba(255,200,220,0.9), 0 0 120px rgba(255,100,180,0.5); }
+        }
+
+        /* ===== INVITACIÓN CON ZOOM IDEAL (85%) ===== */
+        #invitation {
+            max-width: 720px;
+            width: 100%;
+            background: rgba(20, 10, 18, 0.88);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 50px;
+            padding: 35px 30px 30px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8), 0 0 0 2px rgba(255,200,220,0.25) inset, 0 0 40px rgba(255,100,180,0.15);
+            position: relative;
+            z-index: 10;
+            opacity: 0;
+            transform: translateY(30px) scale(0.97);
+            transition: opacity 0.9s ease, transform 0.9s ease, border-color 0.8s ease, box-shadow 0.8s ease;
+            margin: 10px 0;
+            border: 1px solid rgba(255,200,220,0.2);
+            transform-origin: center center;
+        }
+        #invitation.show {
+            opacity: 1;
+            transform: translateY(0) scale(0.85); /* ZOOM 85% - tamaño ideal */
+        }
+        /* Ajuste para pantallas muy pequeñas */
+        @media (max-width: 600px) {
+            #invitation.show {
+                transform: translateY(0) scale(0.75);
+            }
+        }
+        @media (max-width: 400px) {
+            #invitation.show {
+                transform: translateY(0) scale(0.65);
+            }
+        }
+
+        /* ===== ROSAS DECORATIVAS ===== */
+        .corner-rose {
+            position: absolute;
+            font-size: 3.2rem;
+            opacity: 0.3;
+            user-select: none;
+            pointer-events: none;
+            animation: floatRose 6s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 15px rgba(255,100,180,0.4));
+        }
+        .corner-rose.tl { top: 5px; left: 10px; transform: rotate(-15deg); animation-delay: 0s; }
+        .corner-rose.tr { top: 5px; right: 10px; transform: rotate(15deg); animation-delay: 1.5s; }
+        .corner-rose.bl { bottom: 5px; left: 10px; transform: rotate(15deg); animation-delay: 3s; }
+        .corner-rose.br { bottom: 5px; right: 10px; transform: rotate(-15deg); animation-delay: 4.5s; }
+        @keyframes floatRose {
+            0% { transform: translateY(0) rotate(-5deg) scale(1); }
+            100% { transform: translateY(-12px) rotate(5deg) scale(1.05); }
+        }
+
+        /* ===== ROSA CENTRAL ANIMADA ===== */
+        .rose-central {
+            text-align: center;
+            margin: 1.2rem 0 1.8rem;
+            animation: fadeUp 0.8s ease both;
+            animation-delay: 0.9s;
+        }
+        .rose-central .rose-emoji {
+            font-size: 5rem;
+            display: inline-block;
+            animation: rosaGira 8s linear infinite, rosaFlota 3s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 25px rgba(255,100,180,0.6));
+            line-height: 1;
+        }
+        @keyframes rosaGira {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(15deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        @keyframes rosaFlota {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-12px) rotate(5deg); }
+        }
+        .rose-central .leyenda {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.6rem;
+            color: #f5c4d6;
+            text-shadow: 0 0 20px rgba(255,100,180,0.4);
+            margin-top: 6px;
+            display: block;
+        }
+
+        /* ===== TEXTOS ===== */
+        .greeting {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            color: #f5c4d6;
+            text-shadow: 0 0 25px rgba(255,100,180,0.5);
+            margin-bottom: 0.1rem;
+            animation: fadeUp 0.8s ease both;
+            animation-delay: 0.2s;
+        }
+        .name {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.8rem;
+            color: #ffd7ef;
+            text-shadow: 0 0 35px rgba(255,100,180,0.6), 0 0 70px rgba(255,50,150,0.3);
+            margin: 0.1rem 0 0.2rem;
+            animation: fadeUp 0.8s ease both;
+            animation-delay: 0.3s;
+        }
+        .subtitle {
+            font-size: 1rem;
+            font-weight: 300;
+            color: #ecc6d0;
+            letter-spacing: 3px;
+            border-top: 2px solid rgba(255,200,220,0.4);
+            border-bottom: 2px solid rgba(255,200,220,0.4);
+            display: inline-block;
+            padding: 0.25rem 1.8rem;
+            margin: 0.2rem 0 1rem;
+            background: rgba(255,200,220,0.1);
+            border-radius: 40px;
+            animation: fadeUp 0.8s ease both;
+            animation-delay: 0.4s;
+        }
+        .details {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #e8d0d8;
+            line-height: 2.2rem;
+            margin: 0.8rem 0 1.2rem;
+            animation: fadeUp 0.8s ease both;
+            animation-delay: 0.5s;
+        }
+        .details span {
+            display: inline-block;
+            background: rgba(255,200,220,0.12);
+            padding: 0.1rem 1.2rem;
+            border-radius: 30px;
+            margin: 0.1rem 0;
+            border: 1px solid rgba(255,200,220,0.15);
+            font-size: 1rem;
+        }
+        .message {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.8rem;
+            color: #f5c4d6;
+            text-shadow: 0 0 25px rgba(255,100,180,0.4);
+            margin: 0.6rem 0 1.4rem;
+            font-weight: 300;
+            animation: fadeUp 0.8s ease both;
+            animation-delay: 0.6s;
+        }
+
+        /* ===== CRONÓMETRO ===== */
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 1rem 0 1.2rem;
+            animation: fadeUp 0.8s ease both;
+            animation-delay: 0.7s;
+        }
+        .countdown-item {
+            background: rgba(255,200,220,0.08);
+            border-radius: 16px;
+            padding: 8px 14px;
+            min-width: 65px;
+            border: 1px solid rgba(255,200,220,0.15);
+            text-align: center;
+        }
+        .countdown-item .number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #ffd7ef;
+            text-shadow: 0 0 15px rgba(255,100,180,0.4);
+            line-height: 1.2;
+        }
+        .countdown-item .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #a08090;
+            margin-top: 2px;
+        }
+
+        /* ===== BOTONES ===== */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 0.8rem 0 1rem;
+            flex-wrap: wrap;
+            animation: fadeUp 0.8s ease both;
+            animation-delay: 0.8s;
+        }
+        .action-btn {
+            background: rgba(255,200,220,0.12);
+            border: 1px solid rgba(255,200,220,0.2);
+            color: #e8d0d8;
+            padding: 0.4rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Quicksand', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(4px);
+        }
+        .action-btn:hover {
+            background: rgba(255,200,220,0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255,100,180,0.2);
+        }
+        .action-btn .emoji {
+            font-size: 1.3rem;
+            line-height: 1;
+        }
+
+        .btn-rsvp {
+            background: linear-gradient(145deg, #b47a9a, #9f6a8a);
+            color: #fff6f2;
+            border: none;
+            padding: 0.7rem 2.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 6px 20px rgba(160, 80, 120, 0.5);
+            font-family: 'Quicksand', sans-serif;
+            margin: 0.3rem 0;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-rsvp:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 30px rgba(160, 80, 120, 0.7);
+        }
+        .btn-rsvp:active {
+            transform: scale(0.95);
+        }
+        .btn-rsvp.confirmado {
+            background: linear-gradient(145deg, #6a9a7a, #4a8a5a);
+            box-shadow: 0 6px 20px rgba(80, 160, 120, 0.5);
+        }
+        .btn-rsvp.confirmado:hover {
+            box-shadow: 0 10px 30px rgba(80, 160, 120, 0.7);
+        }
+        @keyframes bounceConfirm {
+            0% { transform: scale(0.9); }
+            40% { transform: scale(1.15); }
+            70% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+        .btn-rsvp.confirmado {
+            animation: bounceConfirm 0.6s ease;
+        }
+
+        .btn-cerrar-invitacion {
+            background: rgba(255,200,220,0.1);
+            color: #a08090;
+            border: 1px solid rgba(255,200,220,0.15);
+            padding: 0.25rem 0.8rem;
+            font-size: 0.7rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Quicksand', sans-serif;
+            margin-top: 0.8rem;
+            letter-spacing: 1px;
+        }
+        .btn-cerrar-invitacion:hover {
+            background: rgba(255,200,220,0.2);
+            color: #e8d0d8;
+            border-color: rgba(255,200,220,0.4);
+        }
+
+        /* ===== MODALES ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 2000;
+            padding: 20px;
+        }
+        .modal-overlay.visible {
+            display: flex;
+        }
+        .modal-content {
+            max-width: 400px;
+            width: 100%;
+            background: linear-gradient(160deg, #1a0e18, #2a1422);
+            border: 2px solid rgba(255,200,220,0.3);
+            border-radius: 30px;
+            padding: 30px 24px 24px;
+            box-shadow: 0 20px 60px rgba(255,100,180,0.3);
+            text-align: center;
+            animation: modalAparece 0.4s ease-out;
+        }
+        .modal-content .icono {
+            font-size: 3.5rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .modal-content h3 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            color: #ffd7ef;
+            text-shadow: 0 0 25px rgba(255,100,180,0.4);
+            margin-bottom: 6px;
+        }
+        .modal-content p {
+            font-size: 1.1rem;
+            color: #e8d0d8;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+        .modal-content .btn-cerrar {
+            border: none;
+            border-radius: 999px;
+            background: #b47a9a;
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: bold;
+            padding: 8px 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Quicksand', sans-serif;
+            box-shadow: 0 4px 16px rgba(160,80,120,0.4);
+        }
+        .modal-content .btn-cerrar:hover {
+            background: #c48aaa;
+            transform: scale(1.04);
+        }
+        @keyframes modalAparece {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .music-indicator {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: #a08090;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            animation: fadeUp 0.8s ease both;
+            animation-delay: 1s;
+        }
+        .music-indicator span {
+            display: inline-block;
+            animation: spinNote 4s linear infinite;
+            font-size: 1.5rem;
+            margin: 0 6px;
+        }
+        @keyframes spinNote {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 700px) {
+            #invitation { padding: 25px 20px; border-radius: 40px; }
+            .greeting { font-size: 2rem; }
+            .name { font-size: 3.2rem; }
+            .subtitle { font-size: 0.9rem; padding: 0.2rem 1.2rem; }
+            .details { font-size: 0.9rem; line-height: 2rem; }
+            .message { font-size: 1.6rem; }
+            .corner-rose { font-size: 2.5rem; }
+            .countdown-item { min-width: 55px; padding: 6px 10px; }
+            .countdown-item .number { font-size: 1.8rem; }
+            .rose-central .rose-emoji { font-size: 4rem; }
+            #splash h1 { font-size: 3rem; }
+            .btn-open { font-size: 1.2rem; padding: 0.8rem 2.5rem; }
+            .btn-rsvp { padding: 0.5rem 1.8rem; font-size: 0.9rem; }
+            .modal-content { padding: 24px 18px; }
+            .action-btn { font-size: 0.8rem; padding: 0.3rem 0.8rem; }
+        }
+        @media (max-width: 400px) {
+            .name { font-size: 2.6rem; }
+            .greeting { font-size: 1.7rem; }
+            .countdown-item .number { font-size: 1.5rem; }
+            .rose-central .rose-emoji { font-size: 3.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== CANVAS DE FONDO ===== -->
+    <canvas id="bg-canvas"></canvas>
+    <!-- ===== CANVAS DE EFECTOS ===== -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- ===== SPLASH ===== -->
+    <div id="splash">
+        <h1>🌸 Rosa Maria 🌸</h1>
+        <p>Te esperamos en su celebración</p>
+        <button class="btn-open" id="btnOpen">✨ Abrir invitación ✨</button>
+    </div>
+
+    <!-- ===== MODALES ===== -->
+    <!-- Modal Confirmar asistencia -->
+    <div class="modal-overlay" id="modalConfirmar">
+        <div class="modal-content">
+            <span class="icono">🌹</span>
+            <h3>¡Te esperamos!</h3>
+            <p>No faltes, Rosa Maria te espera con mucho cariño.</p>
+            <button class="btn-cerrar" id="btnCerrarModalConfirmar">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Modal Mensaje sorpresa -->
+    <div class="modal-overlay" id="modalSorpresa">
+        <div class="modal-content">
+            <span class="icono">💖</span>
+            <h3>Con mucho amor</h3>
+            <p>Eres una persona muy especial. Que este día esté lleno de alegría, sonrisas y momentos inolvidables. ¡Te queremos mucho!</p>
+            <button class="btn-cerrar" id="btnCerrarModalSorpresa">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- ===== INVITACIÓN ===== -->
+    <div id="invitation">
+        <div class="corner-rose tl">🌹</div>
+        <div class="corner-rose tr">🌹</div>
+        <div class="corner-rose bl">🌹</div>
+        <div class="corner-rose br">🌹</div>
+
+        <div class="greeting">🎂 ¡Feliz Cumpleaños! 🎂</div>
+        <div class="name">Rosa Maria</div>
+        <div class="subtitle">✨ Un día para celebrar su amor ✨</div>
+
+        <div class="details">
+            <span>📅 Sábado 8 de Agosto 2026</span><br />
+            <span>⏰ 1:30 PM</span><br />
+            <span>📍 Chichimecas #370</span>
+        </div>
+
+        <div class="message">“Tu sonrisa ilumina nuestras vidas”</div>
+
+        <!-- CRONÓMETRO -->
+        <div class="countdown" id="countdown">
+            <div class="countdown-item">
+                <div class="number" id="dias">00</div>
+                <div class="label">Días</div>
+            </div>
+            <div class="countdown-item">
+                <div class="number" id="horas">00</div>
+                <div class="label">Horas</div>
+            </div>
+            <div class="countdown-item">
+                <div class="number" id="minutos">00</div>
+                <div class="label">Minutos</div>
+            </div>
+            <div class="countdown-item">
+                <div class="number" id="segundos">00</div>
+                <div class="label">Segundos</div>
+            </div>
+        </div>
+
+        <!-- ROSA CENTRAL ANIMADA -->
+        <div class="rose-central">
+            <span class="rose-emoji">🌹</span>
+            <span class="leyenda">Con mucho cariño</span>
+        </div>
+
+        <!-- BOTONES DE ACCIÓN -->
+        <div class="action-buttons">
+            <button class="action-btn" id="btnSorpresa"><span class="emoji">💖</span> Mensaje sorpresa</button>
+        </div>
+
+        <!-- Botón RSVP -->
+        <div style="text-align: center;">
+            <button class="btn-rsvp" id="btnConfirmar">🌷 Confirmar asistencia</button>
+        </div>
+
+        <!-- Botón Cerrar invitación -->
+        <div style="text-align: center; margin-top: 10px;">
+            <button class="btn-cerrar-invitacion" id="btnCerrarInv">✕ Cerrar invitación</button>
+        </div>
+
+        <audio id="bgMusic" loop preload="auto">
+            <source src="musica.mp3" type="audio/mpeg">
+        </audio>
+
+        <div class="music-indicator">
+            <span>🎵</span> Música sonando de fondo <span>🎵</span>
+        </div>
+
+        <div style="margin-top: 0.6rem; font-size: 0.7rem; color: #6a5060; text-align: center; opacity: 0.5; letter-spacing: 1px;">
+            Hecho con amor 🌹
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        // 1. ESTRELLAS (fondo)
+        // ================================================================
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let W, H;
+
+        function resizeBg() {
+            W = bgCanvas.width = window.innerWidth;
+            H = bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeBg);
+        resizeBg();
+
+        let stars = [];
+        const STAR_COUNT = 150;
+        for (let i = 0; i < STAR_COUNT; i++) {
+            stars.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                r: Math.random() * 2 + 0.4,
+                speed: 0.0003 + Math.random() * 0.001,
+                phase: Math.random() * Math.PI * 2,
+                brightness: 0.3 + Math.random() * 0.7,
+            });
+        }
+
+        function drawStars(time) {
+            bgCtx.clearRect(0, 0, W, H);
+            const grad = bgCtx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W, H) * 0.7);
+            grad.addColorStop(0, '#1a0a1a');
+            grad.addColorStop(1, '#0a0a0a');
+            bgCtx.fillStyle = grad;
+            bgCtx.fillRect(0, 0, W, H);
+
+            for (const s of stars) {
+                const alpha = s.brightness * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
+                bgCtx.beginPath();
+                bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(255, 220, 240, ${alpha})`;
+                bgCtx.shadowBlur = 8;
+                bgCtx.shadowColor = `rgba(255, 150, 200, ${alpha * 0.3})`;
+                bgCtx.fill();
+            }
+            bgCtx.shadowBlur = 0;
+            requestAnimationFrame(drawStars);
+        }
+        drawStars(0);
+
+        // ================================================================
+        // 2. FUEGOS ARTIFICIALES + CORAZONES (fx canvas)
+        // ================================================================
+        const fxCanvas = document.getElementById('fx-canvas');
+        const fxCtx = fxCanvas.getContext('2d');
+        let fxW, fxH;
+
+        function resizeFx() {
+            fxW = fxCanvas.width = window.innerWidth;
+            fxH = fxCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeFx);
+        resizeFx();
+
+        let particles = [];
+        let hearts = [];
+        for (let i = 0; i < 8; i++) {
+            hearts.push({
+                x: Math.random() * fxW,
+                y: Math.random() * fxH,
+                size: 18 + Math.random() * 24,
+                speedX: (Math.random() - 0.5) * 0.4,
+                speedY: -0.2 - Math.random() * 0.4,
+                phase: Math.random() * Math.PI * 2,
+                opacity: 0.4 + Math.random() * 0.4,
+                char: ['❤️', '💖', '🌸', '🌹', '✨'][Math.floor(Math.random() * 5)],
+            });
+        }
+
+        function spawnFirework() {
+            const x = Math.random() * fxW * 0.8 + fxW * 0.1;
+            const y = Math.random() * fxH * 0.5 + fxH * 0.1;
+            const colors = [
+                'rgb(255,100,100)', 'rgb(255,200,100)',
+                'rgb(100,255,100)', 'rgb(100,200,255)',
+                'rgb(255,150,255)', 'rgb(255,255,150)',
+                'rgb(255,80,180)', 'rgb(80,255,200)'
+            ];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const count = 25 + Math.floor(Math.random() * 25);
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * 2 * Math.PI;
+                const speed = 1.5 + Math.random() * 4;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 0.8,
+                    life: 1,
+                    decay: 0.008 + Math.random() * 0.02,
+                    size: 2 + Math.random() * 4,
+                    color: color,
+                });
+            }
+        }
+
+        let lastSpawn = 0;
+
+        function updateFX(time) {
+            fxCtx.clearRect(0, 0, fxW, fxH);
+
+            // Corazones
+            for (const h of hearts) {
+                h.x += h.speedX;
+                h.y += h.speedY;
+                if (h.y < -40) { h.y = fxH + 30; h.x = Math.random() * fxW; }
+                if (h.x < -40) h.x = fxW + 30;
+                if (h.x > fxW + 40) h.x = -30;
+                fxCtx.font = `${h.size}px sans-serif`;
+                fxCtx.textAlign = 'center';
+                fxCtx.textBaseline = 'middle';
+                fxCtx.globalAlpha = h.opacity * (0.7 + 0.3 * Math.sin(time * 0.001 + h.phase));
+                fxCtx.shadowBlur = 15;
+                fxCtx.shadowColor = 'rgba(255,100,180,0.3)';
+                fxCtx.fillText(h.char, h.x, h.y);
+                fxCtx.shadowBlur = 0;
+            }
+            fxCtx.globalAlpha = 1;
+
+            // Fuegos (siempre activos)
+            if (time - lastSpawn > 500 + Math.random() * 500) {
+                spawnFirework();
+                if (Math.random() > 0.65) setTimeout(spawnFirework, 150);
+                lastSpawn = time;
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.05;
+                p.vx *= 0.99;
+                p.vy *= 0.99;
+                p.life -= p.decay;
+                p.size *= 0.998;
+                if (p.life <= 0 || p.size < 0.3) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                fxCtx.beginPath();
+                fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                fxCtx.fillStyle = p.color.replace(')', `,${p.life})`).replace('rgb', 'rgba');
+                fxCtx.shadowBlur = 12;
+                fxCtx.shadowColor = p.color;
+                fxCtx.fill();
+            }
+            fxCtx.shadowBlur = 0;
+
+            requestAnimationFrame(updateFX);
+        }
+        updateFX(0);
+
+        // ================================================================
+        // 3. CRONÓMETRO
+        // ================================================================
+        const targetDate = new Date('2026-08-08T13:30:00').getTime();
+
+        function updateCountdown() {
+            const now = Date.now();
+            let diff = targetDate - now;
+            if (diff < 0) diff = 0;
+
+            document.getElementById('dias').textContent = String(Math.floor(diff / (1000*60*60*24))).padStart(2, '0');
+            document.getElementById('horas').textContent = String(Math.floor((diff % (1000*60*60*24)) / (1000*60*60))).padStart(2, '0');
+            document.getElementById('minutos').textContent = String(Math.floor((diff % (1000*60*60)) / (1000*60))).padStart(2, '0');
+            document.getElementById('segundos').textContent = String(Math.floor((diff % (1000*60)) / 1000)).padStart(2, '0');
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // ================================================================
+        // 4. INTERACCIONES
+        // ================================================================
+        const splash = document.getElementById('splash');
+        const invitation = document.getElementById('invitation');
+        const btnOpen = document.getElementById('btnOpen');
+        const audio = document.getElementById('bgMusic');
+
+        btnOpen.addEventListener('click', function() {
+            splash.classList.add('hidden');
+            invitation.classList.add('show');
+            audio.play().catch(() => {});
+        });
+
+        // --- Cambio de color automático ---
+        const colores = [
+            { border: 'rgba(255,200,220,0.4)', shadow: 'rgba(255,100,180,0.3)' },
+            { border: 'rgba(100,200,255,0.4)', shadow: 'rgba(100,200,255,0.3)' },
+            { border: 'rgba(255,255,150,0.4)', shadow: 'rgba(255,255,150,0.3)' },
+            { border: 'rgba(150,255,150,0.4)', shadow: 'rgba(150,255,150,0.3)' },
+            { border: 'rgba(255,150,255,0.4)', shadow: 'rgba(255,150,255,0.3)' },
+            { border: 'rgba(255,200,150,0.4)', shadow: 'rgba(255,200,150,0.3)' },
+        ];
+        let colorIdx = 0;
+        setInterval(() => {
+            const c = colores[colorIdx % colores.length];
+            invitation.style.borderColor = c.border;
+            invitation.style.boxShadow = `0 30px 60px rgba(0,0,0,0.8), 0 0 0 2px ${c.border} inset, 0 0 40px ${c.shadow}`;
+            colorIdx++;
+        }, 3000);
+
+        // --- Botón Mensaje sorpresa ---
+        const modalSorpresa = document.getElementById('modalSorpresa');
+        document.getElementById('btnSorpresa').addEventListener('click', function() {
+            modalSorpresa.classList.add('visible');
+        });
+        document.getElementById('btnCerrarModalSorpresa').addEventListener('click', function() {
+            modalSorpresa.classList.remove('visible');
+        });
+        modalSorpresa.addEventListener('click', function(e) {
+            if (e.target === modalSorpresa) modalSorpresa.classList.remove('visible');
+        });
+
+        // --- Botón Confirmar asistencia (siempre abre modal) ---
+        const btnConfirmar = document.getElementById('btnConfirmar');
+        const modalConfirmar = document.getElementById('modalConfirmar');
+        const btnCerrarModalConfirmar = document.getElementById('btnCerrarModalConfirmar');
+
+        let confirmado = false;
+
+        btnConfirmar.addEventListener('click', function() {
+            modalConfirmar.classList.add('visible');
+        });
+
+        function cerrarConfirmacion() {
+            modalConfirmar.classList.remove('visible');
+            if (!confirmado) {
+                confirmado = true;
+                btnConfirmar.textContent = '✅ Confirmaste asistencia';
+                btnConfirmar.classList.add('confirmado');
+                // Lanzar fuegos extra
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(spawnFirework, i * 200);
+                }
+            }
+        }
+
+        btnCerrarModalConfirmar.addEventListener('click', cerrarConfirmacion);
+        modalConfirmar.addEventListener('click', function(e) {
+            if (e.target === modalConfirmar) cerrarConfirmacion();
+        });
+
+        // --- Cerrar invitación ---
+        document.getElementById('btnCerrarInv').addEventListener('click', function() {
+            invitation.classList.remove('show');
+            splash.classList.remove('hidden');
+            audio.pause();
+            audio.currentTime = 0;
+        });
+
+        console.log('🌸 Invitación lista. Coloca música (musica.mp3) en la misma carpeta.');
+    </script>
+</body>
+</html>
